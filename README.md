@@ -31,3 +31,7 @@ Native HTTPS on port 8643 was manually validated on EX4100. Initialization gener
 c5322ccbe8f7a290152c287c5e8e8dda2040bfa4295d821aa72c5a2acb719dbf  FileBrowserQuantum_0.2.0_armhf.tar.gz
 17163f5935ecafa6c2c0343468619815baf64c09343a6af1eb42a934aaf7c6d3  FileBrowserQuantum_0.2.0_WDMyCloudEX4100.bin
 ```
+
+## v0.3.0 development update
+
+At startup, discover WD Samba shares using testparm as nobody and regenerate the standard server.sources block. Only matching /shares symlinks to named directories under /mnt/HD/HD_a2 are accepted; volume roots, hidden shares and Nas_Prog are excluded. All generated sources use defaultEnabled: false and read/download defaults. Quantum accounts remain independent of WD SMB permissions. Custom source settings are replaced. Discovery failure aborts startup. Isolated discovery and unchanged-file repeat tests passed on EX4100; administrator access, user assignment preservation, source removal/addition and failure handling remain unverified. Quantum administrators are intended to have access to all discovered shares, including private shares and backup/application data shares. Do not expose to the Internet.
