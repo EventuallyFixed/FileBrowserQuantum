@@ -37,12 +37,47 @@ try {
             if (!isset($data->backendScopes, $data->backendSourcePermissions)) {
                 throw new RuntimeException('Unexpected administrator data format');
             }
+            if (!isset($data->settings) || !is_object($data->settings)) {
+                throw new RuntimeException('Unexpected administrator settings format');
+            }
+            $oldLinks = $data->settings->sidebarLinks ?? [];
+            if (!is_array($oldLinks)) {
+                throw new RuntimeException('Unexpected sidebar links format');
+            }
+            $links = [];
+            $rootLinks = [];
+            foreach ($oldLinks as $link) {
+                if (($link->category ?? '') === 'source') {
+                    $path = $link->sourceName ?? '';
+                    if (!isset($sourcePermissions->$path)) {
+                        continue;
+                    }
+                    if (($link->target ?? '') === '/') {
+                        if (isset($rootLinks[$path])) {
+                            continue;
+                        }
+                        $rootLinks[$path] = true;
+                    }
+                }
+                $links[] = $link;
+            }
+            foreach ($scopes as $scope) {
+                $path = $scope['path'];
+                if (!isset($rootLinks[$path])) {
+                    $links[] = (object) [
+                        'name' => '', 'category' => 'source',
+                        'target' => '/', 'icon' => '', 'sourceName' => $path
+                    ];
+                }
+            }
             if (json_encode($data->backendScopes) === json_encode($scopes) &&
-                json_encode($data->backendSourcePermissions) === json_encode($sourcePermissions)) {
+                json_encode($data->backendSourcePermissions) === json_encode($sourcePermissions) &&
+                json_encode($oldLinks) === json_encode($links)) {
                 continue;
             }
             $data->backendScopes = $scopes;
             $data->backendSourcePermissions = $sourcePermissions;
+            $data->settings->sidebarLinks = $links;
             $stmt->bindValue(':data', json_encode($data, JSON_THROW_ON_ERROR), SQLITE3_TEXT);
             $stmt->bindValue(':id', $row['user_id'], SQLITE3_TEXT);
             $stmt->execute()->finalize();
