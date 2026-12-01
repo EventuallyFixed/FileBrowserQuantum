@@ -23,4 +23,11 @@ b176b350bb3c57c541ffd2321364c553e7318efc726187ad4fba1609d357ba0d  FileBrowserQua
 
 ## v0.2.0 HTTPS development update
 
-Native HTTPS on port 8643 was manually validated on EX4100. Initialization generates a device-local RSA 2048-bit SHA-256 self-signed certificate (3653 days), with hostname and detected IPv4 addresses, as nobody. Existing certificate pairs are retained; incomplete or invalid pairs fail initialization. The known legacy HTTP configuration is migrated with a backup; custom TLS or port settings require manual review. The Dashboard redirects to HTTPS port 8643. Browser trust must be established separately. Certificates are not shipped in packages. Automatic initialization and upgrade migration still require device testing.
+Native HTTPS on port 8643 was manually validated on EX4100. Initialization generates a device-local RSA 2048-bit SHA-256 self-signed certificate (3653 days), with hostname and detected IPv4 addresses, as nobody. Existing certificate pairs are retained; incomplete or invalid pairs fail initialization. The known legacy HTTP configuration is migrated with a backup; custom TLS or port settings require manual review. The Dashboard redirects to HTTPS port 8643. Browser trust must be established separately. Certificates are not shipped in packages. Automatic certificate generation and standard HTTP-to-HTTPS migration passed isolated tests of the installed initialization block on EX4100. Upgrade from v0.1.1 with existing HTTPS settings, certificate retention (matching modulus, dates and SANs), graceful shutdown, HTTPS startup, Dashboard access and reboot operation were confirmed. Full fresh installation and end-to-end upgrade from HTTP-only settings were not tested. OpenSSL random seed file warnings are non-fatal; WD-managed directories remain unchanged.
+
+### Locally built v0.2.0 package checksums (SHA-256)
+
+```
+c5322ccbe8f7a290152c287c5e8e8dda2040bfa4295d821aa72c5a2acb719dbf  FileBrowserQuantum_0.2.0_armhf.tar.gz
+17163f5935ecafa6c2c0343468619815baf64c09343a6af1eb42a934aaf7c6d3  FileBrowserQuantum_0.2.0_WDMyCloudEX4100.bin
+```
