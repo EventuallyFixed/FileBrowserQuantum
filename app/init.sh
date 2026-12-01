@@ -1,0 +1,21 @@
+#!/bin/sh
+. "$1/helpers.sh" "$0" "$1"
+set -eu
+umask 077
+DATA_DIR="${APPS_PATH}/_FileBrowserQuantum"
+[ ! -L "$DATA_DIR" ] || exit 1
+mkdir -p "$DATA_DIR"
+chown nobody "$DATA_DIR"
+chmod 700 "$DATA_DIR"
+[ -f "$APP_PATH/bin/filebrowser" ] || { log "Missing File Browser executable"; exit 1; }
+chown root:root "$APP_PATH/bin/filebrowser"
+chmod 755 "$APP_PATH/bin/filebrowser"
+for script in "$APP_PATH"/*.sh; do
+    chown root:root "$script"
+    chmod 755 "$script"
+done
+if [ ! -e "$DATA_DIR/config.yaml" ]; then
+    [ ! -L "$DATA_DIR/config.yaml" ] || exit 1
+    /usr/bin/sudo -n -u nobody -- sh -c 'umask 077; set -C; cat > "$1"' sh "$DATA_DIR/config.yaml" < "$APP_PATH/config.default.yaml"
+fi
+log "FileBrowserQuantum runtime directory initialized"
