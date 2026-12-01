@@ -2,9 +2,9 @@
 
 Development wrapper for upstream File Browser Quantum v2.1.0-stable (487e52a), initially targeting WD My Cloud EX4100 (armhf).
 
-Defaults (v0.2.0): HTTPS port 8643, runtime user nobody, Public share only, persistent data in Nas_Prog/_FileBrowserQuantum. The official ARMv7 executable must be decompressed with UPX on the build host before packaging. No source compilation is required.
+Defaults (v0.3.1): HTTPS port 8643, runtime user nobody, automatically discovered WD shares, persistent data in Nas_Prog/_FileBrowserQuantum. The official ARMv7 executable must be decompressed with UPX on the build host before packaging. No source compilation is required.
 
-Status: development; v0.1.1 installer validated on EX4100. Quantum accounts are independent of WD accounts. Per-user source isolation, symlink handling, SMB interoperability remain to be validated. Do not expose the development service to the Internet.
+Status: development; v0.3.1 fresh installation, upgrade and restart validated on EX4100. Quantum accounts are independent of WD accounts. Basic per-user source isolation verified; comprehensive symlink handling and SMB interoperability remain to be validated. Do not expose the development service to the Internet.
 
 ## v0.1.1 development baseline
 
@@ -38,6 +38,17 @@ At startup, discover WD Samba shares using testparm as nobody and regenerate the
 
 ## v0.3.1 development update
 
-Exclude Samba shares marked `fruit:time machine = yes` regardless of name. Before starting Quantum, synchronise both administrator scope structures in SQLite using the same validated share list, granting full root-scope permissions. Ordinary user records and other administrator settings are retained. The user record version is unchanged. This depends on the upstream v2.1.0 database format. On fresh installation, synchronization is deferred until the database exists (next restart); initial administrator access requires testing. The database transaction and configuration replacement are separate operations. Integrated package testing remains pending. WD Samba configuration is not modified.
+Exclude Samba shares marked `fruit:time machine = yes` regardless of name. Before starting Quantum, synchronise both administrator scope structures in SQLite using the same validated share list, granting full root-scope permissions. Ordinary user records and other administrator settings are retained. The user record version is unchanged. This depends on the upstream v2.1.0 database format. On fresh installation, synchronization is deferred until the database exists (next restart). Quantum itself initializes administrator access and sidebar links correctly on the tested fresh installation. The database transaction and configuration replacement are separate operations. Integrated package testing passed on EX4100. WD Samba configuration is not modified.
 
-Administrator sidebar links are also synchronized at startup: missing root links are appended, obsolete source links and duplicate root links removed, and existing valid links and non-source links retained. Ordinary users use Quantum's native sidebar behavior, confirmed by assigning Public to TestUserA. Integrated sidebar synchronization has not yet been tested on the NAS.
+Administrator sidebar links are also synchronized at startup: missing root links are appended, obsolete source links and duplicate root links removed, and existing valid links and non-source links retained. Ordinary users use Quantum's native sidebar behavior, confirmed by assigning Public to TestUserA. Integrated sidebar synchronization passed on the NAS, including repeated Dashboard stop/start.
+
+### v0.3.1 validation (1 December 2026)
+
+EX4100: installer integrity, upgrade from v0.3.0, existing database retention, five eligible shares, Time Machine exclusion, administrator full permissions and sidebar links, ordinary user Public-only access, HTTPS and repeated Dashboard stop/start passed. A fresh installation with previous persistent data moved aside created a new database and TLS setup, and native administrator initialization exposed all five sources without manual assignment. Subsequent stop/start passed. Test data and temporary areas were removed. Dynamic WD share addition/removal and discovery failure scenarios have not been tested end to end.
+
+### Locally built v0.3.1 package checksums (SHA-256)
+
+```
+0ff9c3f074d46a388c7a4b4e01401776abafa033a8c339055458e44d59bcf03b  FileBrowserQuantum_0.3.1_armhf.tar.gz
+e7be776278951096fdebbf4b765b57915f790d1934f0cb7c0576ae7bbfe7861a  FileBrowserQuantum_0.3.1_WDMyCloudEX4100.bin
+```
