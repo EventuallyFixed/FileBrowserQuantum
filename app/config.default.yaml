@@ -1,0 +1,19 @@
+server:
+  logging:
+    - levels: "info|warning|error"
+      apiLevels: ""
+      output: "stdout"
+      noColors: false
+      json: false
+      utc: false
+      apiFilter: ""
+  sources:
+    - path: "/shares/Public"
+      config:
+        defaultPermissions:
+          view: true
+          download: true
+  database:
+    path: "./filebrowser.sqlite"
+http:
+  port: 8080
