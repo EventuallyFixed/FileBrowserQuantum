@@ -8,15 +8,28 @@ trap 'rm -rf "$work"' EXIT
 testparm -s /etc/samba/smb.conf > "$work/samba"
 # Only actual WD data shares, not global settings, printers or volume roots.
 awk '
-    /^\[/ { name=substr($0,2,length($0)-2) }
-    /^[[:space:]]*path = / {
-        path=$0; sub(/^[[:space:]]*path = /,"",path)
+    function emit() {
         if (name != "global" && path == "/mnt/HD/HD_a2/" name &&
-            name != "Volume_1" && name != "Nas_Prog" && name !~ /^\./) {
-            if (name ~ /[[:cntrl:]\\"]/ || name ~ /\// || name == "") exit 1
+            name != "Volume_1" && name != "Nas_Prog" && name !~ /^\./ &&
+            !timemachine) {
+            if (name ~ /[[:cntrl:]\\"]/ || name ~ /\// || name == "") {
+                failed=1; exit 1
+            }
             print name
         }
     }
+    /^\[/ {
+        if (name != "") emit()
+        name=substr($0,2,length($0)-2)
+        path=""; timemachine=0
+    }
+    /^[[:space:]]*path = / {
+        path=$0; sub(/^[[:space:]]*path = /,"",path)
+    }
+    tolower($0) ~ /^[[:space:]]*fruit:time machine[[:space:]]*=[[:space:]]*(yes|true|1)[[:space:]]*$/ {
+        timemachine=1
+    }
+    END { if (!failed && name != "") emit() }
 ' "$work/samba" > "$work/names"
 [ -s "$work/names" ]
 LC_ALL=C sort -u "$work/names" > "$work/sorted"
@@ -39,6 +52,7 @@ awk -v sourcefile="$work/sources" '
     !skip { print }
     END { if (count != 1) exit 1 }
 ' config.yaml > "$work/config.yaml.tmp"
+php "$(dirname "$0")/update_admin_scopes.php" filebrowser.sqlite "$work/sorted"
 if ! cmp -s config.yaml "$work/config.yaml.tmp"; then
     mv "$work/config.yaml.tmp" config.yaml
 fi
