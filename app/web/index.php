@@ -5,5 +5,5 @@ if (!preg_match('/^(?:[a-zA-Z0-9.-]+|\[[0-9a-fA-F:]+\])$/D', $host)) {
     http_response_code(400);
     exit('Invalid hostname');
 }
-header('Location: http://' . $host . ':8080/', true, 302);
+header('Location: https://' . $host . ':8643/', true, 302);
 exit;
