@@ -18,6 +18,16 @@ if [ ! -e "$DATA_DIR/config.yaml" ]; then
     [ ! -L "$DATA_DIR/config.yaml" ] || exit 1
     /usr/bin/sudo -n -u nobody -- sh -c 'umask 077; set -C; cat > "$1"' sh "$DATA_DIR/config.yaml" < "$APP_PATH/config.default.yaml"
 fi
+# Migrate the root-owned v0.1.0 log without following links.
+LOG_FILE="$DATA_DIR/filebrowser.log"
+if [ -L "$LOG_FILE" ]; then
+    log "Unexpected log symlink"
+    exit 1
+fi
+if [ -f "$LOG_FILE" ]; then
+    chown nobody:share "$LOG_FILE"
+    chmod 600 "$LOG_FILE"
+fi
 log "FileBrowserQuantum runtime directory initialized"
 
 [ "$APP_WEB_PATH" = /var/www/FileBrowserQuantum ] || exit 1
