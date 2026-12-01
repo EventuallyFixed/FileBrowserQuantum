@@ -23,10 +23,10 @@ rm -f "$PID_FILE"
 cd "$DATA_DIR"
 
 if ! /usr/bin/sudo -n -u nobody -- sh "$APP_PATH/update_sources.sh"; then
-    log "WD share discovery failed; existing configuration retained; startup aborted"
+    log "WD share discovery or administrator synchronisation failed; startup aborted"
     exit 1
 fi
-log "WD share sources updated"
+log "WD share sources and administrator scopes updated"
 
 /usr/bin/sudo -n -u nobody -- sh -c \
     'exec "$1" --config config.yaml --no-input >> filebrowser.log 2>&1' \
