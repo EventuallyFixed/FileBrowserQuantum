@@ -16,4 +16,6 @@ server:
   database:
     path: "./filebrowser.sqlite"
 http:
-  port: 8080
+  port: 8643
+  tlsCert: "./tls/cert.pem"
+  tlsKey: "./tls/key.pem"
