@@ -19,3 +19,11 @@ if [ ! -e "$DATA_DIR/config.yaml" ]; then
     /usr/bin/sudo -n -u nobody -- sh -c 'umask 077; set -C; cat > "$1"' sh "$DATA_DIR/config.yaml" < "$APP_PATH/config.default.yaml"
 fi
 log "FileBrowserQuantum runtime directory initialized"
+
+[ "$APP_WEB_PATH" = /var/www/FileBrowserQuantum ] || exit 1
+[ ! -L "$APP_WEB_PATH" ] || exit 1
+umask 022
+mkdir -p "$APP_WEB_PATH"
+ln -sf "$APP_PATH/web/index.php" "$APP_WEB_PATH/index.php"
+ln -sf "$APP_PATH/logo.svg" "$APP_WEB_PATH/logo.svg"
+log "FileBrowserQuantum web path initialized"
