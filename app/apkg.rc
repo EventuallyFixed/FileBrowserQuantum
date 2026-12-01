@@ -1,0 +1,10 @@
+Package: FileBrowserQuantum
+Version: 0.1.0
+Packager: Local
+Description: File Browser Quantum for WD My Cloud OS5
+Icon: logo.svg
+AddonShowName: File Browser Quantum
+AddonIndexPage: index.php
+CenterType: 0
+UserControl: 1
+MinFWVer: 5.27.157
