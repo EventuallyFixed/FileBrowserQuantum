@@ -2,9 +2,9 @@
 
 Development wrapper for upstream File Browser Quantum v2.1.0-stable (487e52a), initially targeting WD My Cloud EX4100 (armhf).
 
-Defaults: port 8080, runtime user nobody, Public share only, persistent data in Nas_Prog/_FileBrowserQuantum. The official ARMv7 executable must be decompressed with UPX on the build host before packaging. No source compilation is required.
+Defaults (v0.2.0): HTTPS port 8643, runtime user nobody, Public share only, persistent data in Nas_Prog/_FileBrowserQuantum. The official ARMv7 executable must be decompressed with UPX on the build host before packaging. No source compilation is required.
 
-Status: development; v0.1.1 installer validated on EX4100. Quantum accounts are independent of WD accounts. Per-user source isolation, symlink handling, SMB interoperability and HTTPS remain to be validated. Do not expose the development HTTP service to the Internet.
+Status: development; v0.1.1 installer validated on EX4100. Quantum accounts are independent of WD accounts. Per-user source isolation, symlink handling, SMB interoperability remain to be validated. Do not expose the development service to the Internet.
 
 ## v0.1.1 development baseline
 
@@ -20,3 +20,7 @@ Default source: `/shares/Public`. HTTP port 8080; do not expose to the Internet.
 5b698f8a688565c2027e0bb30d89b14e0358968768eb2a222a0caeca360e0a7a  FileBrowserQuantum_0.1.1_WDMyCloudEX4100.bin
 b176b350bb3c57c541ffd2321364c553e7318efc726187ad4fba1609d357ba0d  FileBrowserQuantum_0.1.1_armhf.tar.gz
 ```
+
+## v0.2.0 HTTPS development update
+
+Native HTTPS on port 8643 was manually validated on EX4100. Initialization generates a device-local RSA 2048-bit SHA-256 self-signed certificate (3653 days), with hostname and detected IPv4 addresses, as nobody. Existing certificate pairs are retained; incomplete or invalid pairs fail initialization. The known legacy HTTP configuration is migrated with a backup; custom TLS or port settings require manual review. The Dashboard redirects to HTTPS port 8643. Browser trust must be established separately. Certificates are not shipped in packages. Automatic initialization and upgrade migration still require device testing.
