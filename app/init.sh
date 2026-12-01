@@ -18,6 +18,72 @@ if [ ! -e "$DATA_DIR/config.yaml" ]; then
     [ ! -L "$DATA_DIR/config.yaml" ] || exit 1
     /usr/bin/sudo -n -u nobody -- sh -c 'umask 077; set -C; cat > "$1"' sh "$DATA_DIR/config.yaml" < "$APP_PATH/config.default.yaml"
 fi
+# Generate and migrate TLS settings as the runtime user, never as root.
+if ! /usr/bin/sudo -n -u nobody -- sh -s "$DATA_DIR" "$(hostname)" "$(hostname -i)" <<'TLS_SETUP'
+set -eu
+umask 077
+cd "$1"
+host=$2
+case "$host" in ''|*[!a-zA-Z0-9.-]*) exit 1;; esac
+san="DNS:$host"
+case "$host" in *.*) ;; *) san="$san,DNS:$host.local";; esac
+for addr in $3; do
+    case "$addr" in *:*) ;; *[!0-9.]*|'') ;; *) san="$san,IP:$addr";; esac
+done
+
+[ ! -L tls ] || exit 1
+mkdir -p tls
+chmod 700 tls
+[ ! -L tls/cert.pem ] && [ ! -L tls/key.pem ] || exit 1
+if [ ! -e tls/cert.pem ] && [ ! -e tls/key.pem ]; then
+    work=$(mktemp -d tls/.generate.XXXXXX)
+    trap 'rm -rf "$work"' EXIT
+    RANDFILE="$work/.rnd" openssl req -x509 -nodes -newkey rsa:2048 \
+        -sha256 -days 3653 -keyout "$work/key.pem" -out "$work/cert.pem" \
+        -subj "/CN=$host" -addext "subjectAltName=$san"
+    mv "$work/key.pem" tls/key.pem
+    mv "$work/cert.pem" tls/cert.pem
+    rm -rf "$work"
+    trap - EXIT
+fi
+[ -f tls/cert.pem ] && [ -f tls/key.pem ] || exit 1
+chmod 600 tls/cert.pem tls/key.pem
+openssl x509 -in tls/cert.pem -noout -checkend 0
+openssl rsa -in tls/key.pem -check -noout
+[ "$(openssl x509 -in tls/cert.pem -noout -modulus)" = "$(openssl rsa -in tls/key.pem -noout -modulus)" ] || exit 1
+
+# Only migrate the known legacy HTTP configuration. Do not rewrite custom YAML.
+[ -f config.yaml ] && [ ! -L config.yaml ] || exit 1
+work=$(mktemp -d .config.XXXXXX)
+trap 'rm -rf "$work"' EXIT
+awk '
+    /^http:[[:space:]]*$/ { section=1; blocks++; print; next }
+    /^[^[:space:]#]/ { section=0 }
+    section && /^  port: 8080$/ {
+        legacy++; print "  port: 8643"; print "  tlsCert: \"./tls/cert.pem\""; print "  tlsKey: \"./tls/key.pem\""; next
+    }
+    section && /^  port: 8643$/ { secure++ }
+    section && /^  tlsCert:/ { cert++; if ($0 == "  tlsCert: \"./tls/cert.pem\"") certok++ }
+    section && /^  tlsKey:/ { key++; if ($0 == "  tlsKey: \"./tls/key.pem\"") keyok++ }
+    { print }
+    END {
+        if (blocks != 1 || !((legacy == 1 && secure == 0 && cert == 0 && key == 0) ||
+            (legacy == 0 && secure == 1 && cert == 1 && key == 1 && certok == 1 && keyok == 1))) exit 1
+    }
+' config.yaml > "$work/config.yaml"
+if ! cmp -s config.yaml "$work/config.yaml"; then
+    if [ ! -e config.yaml.http-backup ] && [ ! -L config.yaml.http-backup ]; then
+        (set -C; cat config.yaml > config.yaml.http-backup)
+    fi
+    mv "$work/config.yaml" config.yaml
+fi
+TLS_SETUP
+then
+    log "TLS initialization failed; check certificate pair and HTTP configuration"
+    exit 1
+fi
+log "FileBrowserQuantum TLS initialized"
+
 # Migrate the root-owned v0.1.0 log without following links.
 LOG_FILE="$DATA_DIR/filebrowser.log"
 if [ -L "$LOG_FILE" ]; then
