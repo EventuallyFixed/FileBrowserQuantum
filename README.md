@@ -55,4 +55,11 @@ e7be776278951096fdebbf4b765b57915f790d1934f0cb7c0576ae7bbfe7861a  FileBrowserQua
 
 ## v0.3.2 development update
 
-Use native Quantum filesystem creation settings `createFilePermission: "664"` and `createDirectoryPermission: "775"`. Manual configuration on EX4100 confirmed both modes and SMB editing/creation in Quantum-created files/directories. Existing installations receive missing settings in standard block-style YAML during initialization, preserving explicit values and leaving nonstandard filesystem blocks untouched. A configuration backup is retained if migration changes the file. Existing filesystem objects are not modified. Quantum continues to run as nobody:share; NAS and Quantum accounts remain independent and no per-user Linux identity mapping is provided. Integrated package and migration tests remain pending.
+Use native Quantum filesystem creation settings `createFilePermission: "664"` and `createDirectoryPermission: "775"`. Manual configuration on EX4100 confirmed both modes and SMB editing/creation in Quantum-created files/directories. Existing installations receive missing settings in standard block-style YAML during initialization, preserving explicit values and leaving nonstandard filesystem blocks untouched. A configuration backup is retained if migration changes the file. Existing filesystem objects are not modified. Quantum continues to run as nobody:share; NAS and Quantum accounts remain independent and no per-user Linux identity mapping is provided. Integrated package upgrade, existing configuration retention, isolated automatic migration, custom permission preservation, partial migration, repeated migration and post-upgrade functional checks passed on EX4100 on 2 December 2026. Nonstandard YAML and a complete fresh v0.3.2 installation were not tested.
+
+### Locally built v0.3.2 package checksums (SHA-256)
+
+```
+e87b0f43064f89a242bac843931ca49e2689b5d099315c7e557505f0a9440a98  FileBrowserQuantum_0.3.2_armhf.tar.gz
+dc391df47703529f56352d9fa1b6e2b3688c30e095b92ec0e7004b2fbf974637  FileBrowserQuantum_0.3.2_WDMyCloudEX4100.bin
+```
