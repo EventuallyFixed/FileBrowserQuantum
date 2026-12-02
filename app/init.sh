@@ -84,6 +84,58 @@ then
 fi
 log "FileBrowserQuantum TLS initialized"
 
+# Add missing creation defaults to the standard block-style configuration.
+# Preserve explicit settings and leave nonstandard filesystem blocks untouched.
+if ! /usr/bin/sudo -n -u nobody -- sh -s "$DATA_DIR" <<'PERMISSION_SETUP'
+set -eu
+umask 077
+cd "$1"
+[ -f config.yaml ] && [ ! -L config.yaml ]
+work=$(mktemp -d .permissions.XXXXXX)
+trap 'rm -rf "$work"' EXIT
+awk '
+    { lines[NR]=$0 }
+    /^server:[[:space:]]*$/ { server=1; start=NR; servers++ }
+    /^[^[:space:]#]/ && !/^server:[[:space:]]*$/ { server=0; fs=0 }
+    server && /^  [^[:space:]#-]/ { fs=0 }
+    server && /^  filesystem[[:space:]]*:/ {
+        blocks++
+        if ($0 ~ /^  filesystem:[[:space:]]*(#.*)?$/) {
+            fs=1; header=NR
+        }
+    }
+    fs && /^    createFilePermission[[:space:]]*:/ { file=1 }
+    fs && /^    createDirectoryPermission[[:space:]]*:/ { dir=1 }
+    fs && /^    [^[:space:]#]/ && $0 !~ /^    [a-zA-Z][a-zA-Z0-9]*[[:space:]]*:/ { custom=1 }
+    END {
+        if (servers != 1 || blocks > 1) exit 1
+        for (i=1; i<=NR; i++) {
+            print lines[i]
+            if (blocks == 0 && i == start) {
+                print "  filesystem:"
+                print "    createFilePermission: \"664\""
+                print "    createDirectoryPermission: \"775\""
+            }
+            if (blocks == 1 && i == header && !custom) {
+                if (!file) print "    createFilePermission: \"664\""
+                if (!dir) print "    createDirectoryPermission: \"775\""
+            }
+        }
+    }
+' config.yaml > "$work/config.yaml"
+if ! cmp -s config.yaml "$work/config.yaml"; then
+    if [ ! -e config.yaml.pre-permissions ] && [ ! -L config.yaml.pre-permissions ]; then
+        (set -C; cat config.yaml > config.yaml.pre-permissions)
+    fi
+    mv "$work/config.yaml" config.yaml
+fi
+PERMISSION_SETUP
+then
+    log "Creation permission configuration migration failed"
+    exit 1
+fi
+log "FileBrowserQuantum creation permission configuration initialized"
+
 # Migrate the root-owned v0.1.0 log without following links.
 LOG_FILE="$DATA_DIR/filebrowser.log"
 if [ -L "$LOG_FILE" ]; then
