@@ -1,4 +1,7 @@
 server:
+  filesystem:
+    createFilePermission: "664"
+    createDirectoryPermission: "775"
   logging:
     - levels: "info|warning|error"
       apiLevels: ""
