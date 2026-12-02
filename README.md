@@ -2,7 +2,7 @@
 
 Development wrapper for upstream File Browser Quantum v2.1.0-stable (487e52a), initially targeting WD My Cloud EX4100 (armhf).
 
-Defaults (v0.3.1): HTTPS port 8643, runtime user nobody, automatically discovered WD shares, persistent data in Nas_Prog/_FileBrowserQuantum. The official ARMv7 executable must be decompressed with UPX on the build host before packaging. No source compilation is required.
+Defaults (v0.3.2): HTTPS port 8643, runtime user nobody, file mode 0664 and directory mode 0775, automatically discovered WD shares, persistent data in Nas_Prog/_FileBrowserQuantum. The official ARMv7 executable must be decompressed with UPX on the build host before packaging. No source compilation is required.
 
 Status: development; v0.3.1 fresh installation, upgrade and restart validated on EX4100. Quantum accounts are independent of WD accounts. Basic per-user source isolation verified; comprehensive symlink handling and SMB interoperability remain to be validated. Do not expose the development service to the Internet.
 
@@ -52,3 +52,7 @@ EX4100: installer integrity, upgrade from v0.3.0, existing database retention, f
 0ff9c3f074d46a388c7a4b4e01401776abafa033a8c339055458e44d59bcf03b  FileBrowserQuantum_0.3.1_armhf.tar.gz
 e7be776278951096fdebbf4b765b57915f790d1934f0cb7c0576ae7bbfe7861a  FileBrowserQuantum_0.3.1_WDMyCloudEX4100.bin
 ```
+
+## v0.3.2 development update
+
+Use native Quantum filesystem creation settings `createFilePermission: "664"` and `createDirectoryPermission: "775"`. Manual configuration on EX4100 confirmed both modes and SMB editing/creation in Quantum-created files/directories. Existing installations receive missing settings in standard block-style YAML during initialization, preserving explicit values and leaving nonstandard filesystem blocks untouched. A configuration backup is retained if migration changes the file. Existing filesystem objects are not modified. Quantum continues to run as nobody:share; NAS and Quantum accounts remain independent and no per-user Linux identity mapping is provided. Integrated package and migration tests remain pending.
